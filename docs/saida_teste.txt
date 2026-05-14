@@ -1,0 +1,91 @@
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Cadastrar Cliente ---
+Nome: Telefone: Email: Cliente cadastrado com sucesso: ID: 1 | Nome: Ricardo | Telefone: 84999999999 | Email: ricardo@email.com
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Cadastrar Pet ---
+
+--- Clientes Cadastrados ---
+ID: 1 | Nome: Ricardo | Telefone: 84999999999 | Email: ricardo@email.com
+Informe o ID do dono: Nome do pet: Esp?cie: Ra?a: Idade: Pet cadastrado com sucesso: ID: 1 | Nome: Thor | Esp?cie: Cachorro | Ra?a: Vira-lata | Idade: 3 | Dono: Ricardo
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Agendar Servi?o ---
+
+--- Clientes Cadastrados ---
+ID: 1 | Nome: Ricardo | Telefone: 84999999999 | Email: ricardo@email.com
+Informe o ID do cliente: 
+--- Pets Cadastrados ---
+ID: 1 | Nome: Thor | Esp?cie: Cachorro | Ra?a: Vira-lata | Idade: 3 | Dono: Ricardo
+Informe o ID do pet: Servi?o, ex: banho, tosa ou consulta: Data, ex: 05/05/2026: Hor?rio, ex: 14:30: Agendamento realizado com sucesso: ID: 1 | Cliente: Ricardo | Pet: Thor | Servi?o: Banho | Data: 05/05/2026 | Hor?rio: 14:30 | Status: Agendado
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Clientes Cadastrados ---
+ID: 1 | Nome: Ricardo | Telefone: 84999999999 | Email: ricardo@email.com
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Pets Cadastrados ---
+ID: 1 | Nome: Thor | Esp?cie: Cachorro | Ra?a: Vira-lata | Idade: 3 | Dono: Ricardo
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: 
+--- Agendamentos ---
+ID: 1 | Cliente: Ricardo | Pet: Thor | Servi?o: Banho | Data: 05/05/2026 | Hor?rio: 14:30 | Status: Agendado
+
+===== PETCARE - SISTEMA DE PETSHOP =====
+1 - Cadastrar cliente
+2 - Cadastrar pet
+3 - Agendar servi?o
+4 - Listar clientes
+5 - Listar pets
+6 - Listar agendamentos
+0 - Sair
+Escolha uma op??o: Sistema encerrado.
