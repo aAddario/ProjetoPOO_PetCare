@@ -37,7 +37,7 @@ br.com.projetopoo.petcare.util       -> FileManager para leitura e escrita dos a
 - `Menu`: interface textual do sistema.
 - `Main`: classe inicial do projeto.
 
-## Requisitos da 3ª unidade atendidos
+## Update 3 unidade
 
 ### Tratamento de exceções
 
