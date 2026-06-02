@@ -1,90 +1,130 @@
 package br.com.projetopoo.petcare.service;
 
+import br.com.projetopoo.petcare.dao.AgendamentoDAO;
+import br.com.projetopoo.petcare.dao.ClienteDAO;
+import br.com.projetopoo.petcare.dao.PetDAO;
+import br.com.projetopoo.petcare.exception.EntidadeNaoEncontradaException;
+import br.com.projetopoo.petcare.exception.PersistenciaException;
+import br.com.projetopoo.petcare.exception.ValidacaoException;
 import br.com.projetopoo.petcare.model.Agendamento;
 import br.com.projetopoo.petcare.model.Cliente;
 import br.com.projetopoo.petcare.model.Pet;
+import br.com.projetopoo.petcare.util.FileManager;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class SistemaPetCare {
-    private List<Cliente> clientes;
-    private List<Pet> pets;
-    private List<Agendamento> agendamentos;
+    private final ClienteDAO clienteDAO;
+    private final PetDAO petDAO;
+    private final AgendamentoDAO agendamentoDAO;
     private int proximoIdCliente;
     private int proximoIdPet;
     private int proximoIdAgendamento;
 
-    public SistemaPetCare() {
-        this.clientes = new ArrayList<>();
-        this.pets = new ArrayList<>();
-        this.agendamentos = new ArrayList<>();
-        this.proximoIdCliente = 1;
-        this.proximoIdPet = 1;
-        this.proximoIdAgendamento = 1;
+    public SistemaPetCare() throws PersistenciaException {
+        FileManager fileManager = new FileManager("data");
+        this.clienteDAO = new ClienteDAO(fileManager);
+        this.petDAO = new PetDAO(fileManager, clienteDAO);
+        this.agendamentoDAO = new AgendamentoDAO(fileManager, clienteDAO, petDAO);
+        atualizarProximosIds();
     }
 
-    public Cliente cadastrarCliente(String nome, String telefone, String email) {
-        Cliente cliente = new Cliente(proximoIdCliente, nome, telefone, email);
-        clientes.add(cliente);
+    public Cliente cadastrarCliente(String nome, String telefone, String email) throws ValidacaoException, PersistenciaException {
+        validarTextoObrigatorio(nome, "Nome do cliente");
+        validarTextoObrigatorio(telefone, "Telefone do cliente");
+        validarTextoObrigatorio(email, "Email do cliente");
+
+        Cliente cliente = new Cliente(proximoIdCliente, nome.trim(), telefone.trim(), email.trim());
+        clienteDAO.criar(cliente);
         proximoIdCliente++;
         return cliente;
     }
 
-    public Pet cadastrarPet(String nome, String especie, String raca, int idade, int idCliente) {
-        Cliente dono = buscarClientePorId(idCliente);
-        if (dono == null) {
-            return null;
-        }
+    public Pet cadastrarPet(String nome, String especie, String raca, int idade, int idCliente)
+            throws ValidacaoException, EntidadeNaoEncontradaException, PersistenciaException {
+        validarTextoObrigatorio(nome, "Nome do pet");
+        validarTextoObrigatorio(especie, "Espécie do pet");
+        validarTextoObrigatorio(raca, "Raça do pet");
+        validarIdade(idade);
 
-        Pet pet = new Pet(proximoIdPet, nome, especie, raca, idade, dono);
-        pets.add(pet);
+        Cliente dono = buscarClienteObrigatorio(idCliente);
+        Pet pet = new Pet(proximoIdPet, nome.trim(), especie.trim(), raca.trim(), idade, dono);
+        petDAO.criar(pet);
         dono.adicionarPet(pet);
         proximoIdPet++;
         return pet;
     }
 
-    public Agendamento agendarServico(int idCliente, int idPet, String servico, String data, String horario) {
-        Cliente cliente = buscarClientePorId(idCliente);
-        Pet pet = buscarPetPorId(idPet);
+    public Agendamento agendarServico(int idCliente, int idPet, String servico, String data, String horario)
+            throws ValidacaoException, EntidadeNaoEncontradaException, PersistenciaException {
+        validarTextoObrigatorio(servico, "Serviço");
+        validarTextoObrigatorio(data, "Data do agendamento");
+        validarTextoObrigatorio(horario, "Horário do agendamento");
 
-        if (cliente == null || pet == null || pet.getDono().getId() != cliente.getId()) {
-            return null;
+        Cliente cliente = buscarClienteObrigatorio(idCliente);
+        Pet pet = buscarPetObrigatorio(idPet);
+
+        if (pet.getDono().getId() != cliente.getId()) {
+            throw new ValidacaoException("O pet informado não pertence ao cliente selecionado.");
         }
 
-        Agendamento agendamento = new Agendamento(proximoIdAgendamento, cliente, pet, servico, data, horario);
-        agendamentos.add(agendamento);
+        Agendamento agendamento = new Agendamento(proximoIdAgendamento, cliente, pet, servico.trim(), data.trim(), horario.trim());
+        agendamentoDAO.criar(agendamento);
         proximoIdAgendamento++;
         return agendamento;
     }
 
     public Cliente buscarClientePorId(int id) {
-        for (Cliente cliente : clientes) {
-            if (cliente.getId() == id) {
-                return cliente;
-            }
-        }
-        return null;
+        return clienteDAO.buscarPorId(id);
     }
 
     public Pet buscarPetPorId(int id) {
-        for (Pet pet : pets) {
-            if (pet.getId() == id) {
-                return pet;
-            }
-        }
-        return null;
+        return petDAO.buscarPorId(id);
     }
 
     public List<Cliente> getClientes() {
-        return clientes;
+        return clienteDAO.listarTodos();
     }
 
     public List<Pet> getPets() {
-        return pets;
+        return petDAO.listarTodos();
     }
 
     public List<Agendamento> getAgendamentos() {
-        return agendamentos;
+        return agendamentoDAO.listarTodos();
+    }
+
+    private Cliente buscarClienteObrigatorio(int id) throws EntidadeNaoEncontradaException {
+        Cliente cliente = clienteDAO.buscarPorId(id);
+        if (cliente == null) {
+            throw new EntidadeNaoEncontradaException("Cliente com ID " + id + " não encontrado.");
+        }
+        return cliente;
+    }
+
+    private Pet buscarPetObrigatorio(int id) throws EntidadeNaoEncontradaException {
+        Pet pet = petDAO.buscarPorId(id);
+        if (pet == null) {
+            throw new EntidadeNaoEncontradaException("Pet com ID " + id + " não encontrado.");
+        }
+        return pet;
+    }
+
+    private void validarTextoObrigatorio(String texto, String campo) throws ValidacaoException {
+        if (texto == null || texto.trim().isEmpty()) {
+            throw new ValidacaoException(campo + " é obrigatório.");
+        }
+    }
+
+    private void validarIdade(int idade) throws ValidacaoException {
+        if (idade < 0) {
+            throw new ValidacaoException("A idade do pet não pode ser negativa.");
+        }
+    }
+
+    private void atualizarProximosIds() {
+        this.proximoIdCliente = clienteDAO.gerarProximoId();
+        this.proximoIdPet = petDAO.gerarProximoId();
+        this.proximoIdAgendamento = agendamentoDAO.gerarProximoId();
     }
 }

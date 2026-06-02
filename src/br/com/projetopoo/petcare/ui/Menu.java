@@ -1,5 +1,7 @@
 package br.com.projetopoo.petcare.ui;
 
+import br.com.projetopoo.petcare.exception.PersistenciaException;
+import br.com.projetopoo.petcare.exception.PetCareException;
 import br.com.projetopoo.petcare.model.Agendamento;
 import br.com.projetopoo.petcare.model.Cliente;
 import br.com.projetopoo.petcare.model.Pet;
@@ -11,44 +13,51 @@ public class Menu {
     private Scanner scanner;
     private SistemaPetCare sistema;
 
-    public Menu() {
+    public Menu() throws PersistenciaException {
         this.scanner = new Scanner(System.in);
         this.sistema = new SistemaPetCare();
     }
 
     public void iniciar() {
-        int opcao;
+        int opcao = -1;
 
-        do {
-            exibirMenuPrincipal();
-            opcao = lerInteiro("Escolha uma opção: ");
+        try {
+            do {
+                exibirMenuPrincipal();
+                opcao = lerInteiro("Escolha uma opção: ");
 
-            switch (opcao) {
-                case 1:
-                    cadastrarCliente();
-                    break;
-                case 2:
-                    cadastrarPet();
-                    break;
-                case 3:
-                    agendarServico();
-                    break;
-                case 4:
-                    listarClientes();
-                    break;
-                case 5:
-                    listarPets();
-                    break;
-                case 6:
-                    listarAgendamentos();
-                    break;
-                case 0:
-                    System.out.println("Sistema encerrado.");
-                    break;
-                default:
-                    System.out.println("Opção inválida.");
-            }
-        } while (opcao != 0);
+                switch (opcao) {
+                    case 1:
+                        cadastrarCliente();
+                        break;
+                    case 2:
+                        cadastrarPet();
+                        break;
+                    case 3:
+                        agendarServico();
+                        break;
+                    case 4:
+                        listarClientes();
+                        break;
+                    case 5:
+                        listarPets();
+                        break;
+                    case 6:
+                        listarAgendamentos();
+                        break;
+                    case 0:
+                        System.out.println("Sistema encerrado.");
+                        break;
+                    default:
+                        System.out.println("Erro: opção inválida. Escolha uma opção existente no menu.");
+                }
+            } while (opcao != 0);
+        } catch (RuntimeException erro) {
+            System.out.println("Erro inesperado no menu: " + erro.getMessage());
+        } finally {
+            scanner.close();
+            System.out.println("Recursos do sistema liberados.");
+        }
     }
 
     private void exibirMenuPrincipal() {
@@ -68,15 +77,19 @@ public class Menu {
         String telefone = lerTexto("Telefone: ");
         String email = lerTexto("Email: ");
 
-        Cliente cliente = sistema.cadastrarCliente(nome, telefone, email);
-        System.out.println("Cliente cadastrado com sucesso: " + cliente);
+        try {
+            Cliente cliente = sistema.cadastrarCliente(nome, telefone, email);
+            System.out.println("Cliente cadastrado com sucesso: " + cliente);
+        } catch (PetCareException erro) {
+            System.out.println("Erro ao cadastrar cliente: " + erro.getMessage());
+        }
     }
 
     private void cadastrarPet() {
         System.out.println("\n--- Cadastrar Pet ---");
 
         if (sistema.getClientes().isEmpty()) {
-            System.out.println("Cadastre um cliente antes de cadastrar um pet.");
+            System.out.println("Erro: cadastre um cliente antes de cadastrar um pet.");
             return;
         }
 
@@ -87,12 +100,11 @@ public class Menu {
         String raca = lerTexto("Raça: ");
         int idade = lerInteiro("Idade: ");
 
-        Pet pet = sistema.cadastrarPet(nome, especie, raca, idade, idCliente);
-
-        if (pet == null) {
-            System.out.println("Cliente não encontrado. Pet não cadastrado.");
-        } else {
+        try {
+            Pet pet = sistema.cadastrarPet(nome, especie, raca, idade, idCliente);
             System.out.println("Pet cadastrado com sucesso: " + pet);
+        } catch (PetCareException erro) {
+            System.out.println("Erro ao cadastrar pet: " + erro.getMessage());
         }
     }
 
@@ -100,7 +112,7 @@ public class Menu {
         System.out.println("\n--- Agendar Serviço ---");
 
         if (sistema.getClientes().isEmpty() || sistema.getPets().isEmpty()) {
-            System.out.println("Cadastre pelo menos um cliente e um pet antes de agendar.");
+            System.out.println("Erro: cadastre pelo menos um cliente e um pet antes de agendar.");
             return;
         }
 
@@ -114,12 +126,11 @@ public class Menu {
         String data = lerTexto("Data, ex: 05/05/2026: ");
         String horario = lerTexto("Horário, ex: 14:30: ");
 
-        Agendamento agendamento = sistema.agendarServico(idCliente, idPet, servico, data, horario);
-
-        if (agendamento == null) {
-            System.out.println("Não foi possível agendar. Verifique se o cliente e o pet existem e se o pet pertence ao cliente.");
-        } else {
+        try {
+            Agendamento agendamento = sistema.agendarServico(idCliente, idPet, servico, data, horario);
             System.out.println("Agendamento realizado com sucesso: " + agendamento);
+        } catch (PetCareException erro) {
+            System.out.println("Erro ao agendar serviço: " + erro.getMessage());
         }
     }
 
@@ -163,10 +174,9 @@ public class Menu {
         while (true) {
             try {
                 System.out.print(mensagem);
-                int valor = Integer.parseInt(scanner.nextLine());
-                return valor;
+                return Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException erro) {
-                System.out.println("Digite um número válido.");
+                System.out.println("Erro: digite um número inteiro válido.");
             }
         }
     }

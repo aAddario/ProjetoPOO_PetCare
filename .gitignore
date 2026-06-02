@@ -3,3 +3,5 @@ out/
 DIAGRAMA_CLASSES.md
 REQUISITOS_FUNCIONAIS.md
 docs/
+data/*.txt
+!data/.gitkeep
